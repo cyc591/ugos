@@ -191,7 +191,24 @@ handle_wakeup(){
     ' "$H_NOW" "$H_PREV2" 2>/dev/null
   } | awk -F'\t' '!seen[$1]++' > "$H_MERGE"
 
-  echo "----- 基线回溯（读增量KB / 写增量KB；F=fuser命中 X=已退出短命进程）-----" >> "$LOG"
+  # 过滤工具自身进程：SSH会话、sftp、watcher自身、执行dd的父shell——它们是排查工具造成的流量，不是元凶
+  # 保留原始到 H_MERGE.all 仅供追溯，判定用过滤后的 H_MERGE
+  cp "$H_MERGE" "${H_MERGE}.all"
+  awk -F'\t' '
+    $4 !~ /^(sshd|sftp-server)$/ &&
+    $5 !~ /ug_sm_watcher/ &&
+    $5 !~ /sftp-server/ &&
+    $5 !~ /^bash -c .*ug_sm/ {
+      # 父shell累积子进程IO：命令行是裸 bash/-bash 且读增量异常大的，标记降权(保留但加 P 标志)
+      if (($4 ~ /^bash$/ || $4 ~ /^-bash$/) && ($2+0) > 102400) {
+        printf "%s\t%d\t%d\t%s\t%s\t%sP\n",$1,$2,$3,$4,$5,$6
+      } else {
+        print $0
+      }
+    }
+  ' "${H_MERGE}.all" > "$H_MERGE"
+
+  echo "----- 基线回溯（读增量KB / 写增量KB；F=fuser命中 X=已退出 P=父shell累积IO）-----" >> "$LOG"
   sort -t$'\t' -k2,2nr "$H_MERGE" 2>/dev/null | head -20 \
     | while IFS=$'\t' read -r _pid _rb _wb _cm _cl _fl; do
         printf "  %-7s %-7s %-7s %-24s %s [%s]\n" "$_pid" "$_rb" "$_wb" "$(fmt_proc "$_cm")" "$_cl" "$_fl"
@@ -219,7 +236,15 @@ handle_wakeup(){
   done
 
   local top tp tname tcmd VLEVEL fh VERDICT fonly xp xname xcmd fname fcmd
-  top=$(awk -F'\t' '$6 ~ /F/ && ($2+0)>0 {print $1"\t"$2}' "$H_MERGE" 2>/dev/null | sort -t$'\t' -k2,2nr | head -1)
+  # 最高可信：命令行直接含被唤醒块设备 /dev/sdX（如 dd if=/dev/sdb ...），fuser -m 挂载点抓不到这类进程
+  direct=$(awk -F'\t' -v d="/dev/$n" 'index($5,d)>0 && ($2+0)>0 {print $1"\t"$2}' "$H_MERGE" 2>/dev/null | sort -t$'\t' -k2,2nr | head -1)
+  if [ -n "$direct" ]; then
+    tp=$(echo "$direct" | cut -f1)
+    tname=$(awk -F'\t' -v p="$tp" '$1==p{print $4}' "$H_MERGE" | head -1)
+    tcmd=$(awk -F'\t' -v p="$tp" '$1==p{print $5}' "$H_MERGE" | head -1)
+    VERDICT="[高-直接读盘] PID $tp $(fmt_proc "$tname") $tcmd"
+  else
+  top=$(awk -F'\t' '$6 ~ /F/ && $6 !~ /P/ && ($2+0)>0 {print $1"\t"$2}' "$H_MERGE" 2>/dev/null | sort -t$'\t' -k2,2nr | head -1)
   if [ -n "$top" ]; then
     tp=$(echo "$top" | cut -f1)
     tname=$(awk -F'\t' -v p="$tp" '$1==p{print $4}' "$H_MERGE" | head -1)
@@ -246,6 +271,7 @@ handle_wakeup(){
     else
       VERDICT="[低] 未定位到明确进程，怀疑定时任务/系统探测"
     fi
+  fi
   fi
   echo "VERDICT=$VERDICT" >> "$LOG"
   echo "" >> "$LOG"
