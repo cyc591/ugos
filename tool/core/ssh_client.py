@@ -12,6 +12,8 @@ SSH 连接模块
 - 密码只存内存，不落盘；退出即清除
 """
 
+import os
+
 import paramiko
 
 
@@ -122,6 +124,14 @@ class SSHClient:
         try:
             with open(script_path, "r", encoding="utf-8") as f:
                 script = f.read()
+
+            # 注入「进程名 -> 中文服务名」映射：一处维护，所有诊断脚本共用。
+            # 只在内存里拼接到脚本前面，不在 NAS 落盘；catch_wakeup 的 watcher
+            # 由 heredoc 生成，注入内容会随 heredoc 一起写进 /tmp 的 watcher。
+            map_path = os.path.join(os.path.dirname(script_path), "svc_names.sh")
+            if os.path.exists(map_path):
+                with open(map_path, "r", encoding="utf-8") as f:
+                    script = f.read() + "\n" + script
 
             if self.sudo_need_pw:
                 command = "sudo -S -p '' bash -s"

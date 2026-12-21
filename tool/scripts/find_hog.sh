@@ -56,12 +56,14 @@ snap >/tmp/.ug_sm_g1; sleep 10; snap >/tmp/.ug_sm_g2
 FP=$(for m in $MNT; do fuser -m $m 2>/dev/null; done | tr ' ' '\n' | grep -E '^[0-9]+$' | sort -u)
 
 echo "===== 10秒内占用这些盘的进程(按读取量排序,KB) ====="
-awk 'NR==FNR{a[$1]=$2;b[$1]=$3;next}{r=$2-a[$1];w=$3-b[$1];if(r<0)r=0;if(w<0)w=0;if(r+w>0)printf "%s\t%d\t%d\t%s\n",$1,r/1024,w/1024,$4}' /tmp/.ug_sm_g1 /tmp/.ug_sm_g2 | grep -F -f <(echo "$FP") | sort -k2,2nr | head -20
+awk 'NR==FNR{a[$1]=$2;b[$1]=$3;next}{r=$2-a[$1];w=$3-b[$1];if(r<0)r=0;if(w<0)w=0;if(r+w>0)printf "%s\t%d\t%d\t%s\n",$1,r/1024,w/1024,$4}' /tmp/.ug_sm_g1 /tmp/.ug_sm_g2 | grep -F -f <(echo "$FP") | sort -k2,2nr | head -20 | while IFS=$'\t' read -r pid r w cm; do
+  printf "  %-8s %-8s %-8s %s\n" "$pid" "$r" "$w" "$(fmt_proc "$cm")"
+done
 
 echo
 echo "===== TOP进程打开的存储池文件(具体证据) ====="
 for pid in $(awk 'NR==FNR{a[$1]=$2;b[$1]=$3;next}{r=$2-a[$1];if(r<0)r=0;if(r>10240)print $1}' /tmp/.ug_sm_g1 /tmp/.ug_sm_g2 | sort -u | head -8); do
-  echo "--- [PID $pid] $(tr '\0' ' ' </proc/$pid/cmdline 2>/dev/null | cut -c1-110)"
+  echo "--- [PID $pid] $(fmt_proc "$(cat /proc/$pid/comm 2>/dev/null)")  $(tr '\0' ' ' </proc/$pid/cmdline 2>/dev/null | cut -c1-90)"
   lsof -p $pid 2>/dev/null | grep -E '/volume[0-9]|/home' | awk '{print "    "$NF}' | head -5
 done
 
@@ -70,7 +72,7 @@ echo "===== 挂载点常驻进程全列表(参考) ====="
 for m in $MNT; do
   echo "--- $m ---"
   fuser -m "$m" 2>/dev/null | tr ' ' '\n' | grep -E '^[0-9]+$' | sort -u | while read pid; do
-    printf "  %-8s %s\n" "$pid" "$(cat /proc/$pid/comm 2>/dev/null)"
+    printf "  %-8s %s\n" "$pid" "$(fmt_proc "$(cat /proc/$pid/comm 2>/dev/null)")"
   done | head -25
 done
 rm -f /tmp/.ug_sm_g1 /tmp/.ug_sm_g2

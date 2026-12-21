@@ -205,12 +205,15 @@ trap cleanup EXIT INT TERM
 
       echo "----- 基线回溯（读增量KB / 写增量KB；F=fuser命中 X=已退出短命进程）-----" >> "$LOG"
       sort -t$'\t' -k2,2nr "$H_MERGE" 2>/dev/null | head -20 \
-        | awk -F'\t' '{printf "  %-7s %-7s %-7s %-14s %s [%s]\n",$1,$2,$3,$4,$5,$6}' >> "$LOG"
+        | while IFS=$'\t' read -r _pid _rb _wb _cm _cl _fl; do
+            printf "  %-7s %-7s %-7s %-24s %s [%s]\n" "$_pid" "$_rb" "$_wb" "$(fmt_proc "$_cm")" "$_cl" "$_fl"
+          done >> "$LOG"
 
       # 重点进程详情：cmdline / cgroup / Docker 容器名 / 打开的存储池文件
       echo "----- 重点进程详情 -----" >> "$LOG"
       for p in $(awk -F'\t' '$6 ~ /F/ || $6 ~ /X/ {print $1}' "$H_MERGE" 2>/dev/null | head -5); do
-        echo "  [PID $p]" >> "$LOG"
+        pcm=$(awk -F'\t' -v x="$p" '$1==x{print $4}' "$H_MERGE" 2>/dev/null | head -1)
+        echo "  [PID $p] $(fmt_proc "$pcm")" >> "$LOG"
         if [ -r "/proc/$p/cmdline" ]; then
           echo "    cmdline: $(tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | cut -c1-180)" >> "$LOG"
         else
@@ -231,6 +234,7 @@ trap cleanup EXIT INT TERM
       top=$(awk -F'\t' '$6 ~ /F/ && ($2+0)>0 {print $1"\t"$2}' "$H_MERGE" 2>/dev/null | sort -t$'\t' -k2,2nr | head -1)
       if [ -n "$top" ]; then
         tp=$(echo "$top" | cut -f1)
+        tname=$(awk -F'\t' -v p="$tp" '$1==p{print $4}' "$H_MERGE" | head -1)
         tcmd=$(awk -F'\t' -v p="$tp" '$1==p{print $5}' "$H_MERGE" | head -1)
         if echo "$dinc" | grep -qE '\+[1-9]'; then
           VLEVEL="高"
@@ -239,17 +243,19 @@ trap cleanup EXIT INT TERM
         else
           VLEVEL="中"
         fi
-        VERDICT="[$VLEVEL] PID $tp $tcmd"
+        VERDICT="[$VLEVEL] PID $tp $(fmt_proc "$tname") $tcmd"
       else
         # 只有 fuser 命中但无 IO 增量：多为常驻进程背景噪声，不当元凶
         fonly=$(awk -F'\t' '$6 ~ /F/ {print $1}' "$H_MERGE" 2>/dev/null | head -1)
         xp=$(awk -F'\t' '$6 ~ /X/ {print $1}' "$H_MERGE" 2>/dev/null | head -1)
         if [ -n "$xp" ]; then
+          xname=$(awk -F'\t' -v p="$xp" '$1==p{print $4}' "$H_MERGE" | head -1)
           xcmd=$(awk -F'\t' -v p="$xp" '$1==p{print $5}' "$H_MERGE" | head -1)
-          VERDICT="[中-短命] 已退出 PID $xp $xcmd"
+          VERDICT="[中-短命] 已退出 PID $xp $(fmt_proc "$xname") $xcmd"
         elif [ -n "$fonly" ]; then
+          fname=$(awk -F'\t' -v p="$fonly" '$1==p{print $4}' "$H_MERGE" | head -1)
           fcmd=$(awk -F'\t' -v p="$fonly" '$1==p{print $5}' "$H_MERGE" | head -1)
-          VERDICT="[低] 仅常驻占用无IO增量 PID $fonly $fcmd（多为背景噪声）"
+          VERDICT="[低] 仅常驻占用无IO增量 PID $fonly $(fmt_proc "$fname") $fcmd（多为背景噪声）"
         else
           VERDICT="[低] 未定位到明确进程，怀疑定时任务/系统探测"
         fi
