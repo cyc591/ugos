@@ -24,6 +24,7 @@ fi
 rm -f "$LOG" "$WATCHER" /tmp/ug_sm_map.txt \
       /tmp/.ug_sm_ds1 /tmp/.ug_sm_ds2 \
       /tmp/.ug_sm_base /tmp/.ug_sm_base_prev /tmp/.ug_sm_base_prev2 \
-      /tmp/.ug_sm_h_now /tmp/.ug_sm_h_prev /tmp/.ug_sm_h_prev2 /tmp/.ug_sm_h_merge
+      /tmp/.ug_sm_h_now /tmp/.ug_sm_h_prev /tmp/.ug_sm_h_prev2 /tmp/.ug_sm_h_merge \
+      /tmp/.ug_sm_states /tmp/.ug_sm_states.new /tmp/.ug_sm_last_sd*
 echo "已清理 /tmp 临时文件，客户硬盘无残留"
 true
