@@ -61,6 +61,8 @@ H_PREV2=/tmp/.ug_sm_h_prev2
 H_MERGE=/tmp/.ug_sm_h_merge
 LOGS="$UG_SM_LOGS"
 
+__SVC_NAMES__
+
 now(){ date '+%F %T'; }
 
 # 全进程快照：pid \t read_bytes \t write_bytes \t comm \t cmdline
@@ -87,7 +89,7 @@ build_map(){
   for d in /sys/block/sd*; do
     [ "$(cat "$d/queue/rotational" 2>/dev/null)" = "1" ] || continue
     n=${d##*/}
-    m=$(lsblk -n -o MOUNTPOINT "/dev/$n" 2>/dev/null | grep -v '^$' | sort -u | tr '\n' ',')
+    m=$(lsblk -n -o MOUNTPOINT "/dev/$n" 2>/dev/null | grep -v '^$' | sort -u | tr '\n' ',' | sed 's/,$//')
     [ -n "$m" ] && echo "$n=$m" >> "$MAP"
   done
   for m in $(lsblk -n -o MOUNTPOINT 2>/dev/null | grep -E '^/volume[0-9]+$' | sort -u); do
@@ -108,9 +110,19 @@ snap_disk > "$DS1"
 {
   echo "===== 监听启动 $(now) ====="
   echo "监听日志: $(echo $LOGS | tr ' ' '\n' | grep -v '^$')"
+  echo "日志文件数: $(echo $LOGS | tr ' ' '\n' | grep -v '^$' | wc -l)"
   echo "盘→卷映射:"
   if [ -s "$MAP" ]; then sed 's/^/  /' "$MAP"; else echo "  (未建立映射，将用原始挂载点)"; fi
   echo "基线: 每2秒刷新并保留3轮（含进程命令行，用于回溯已退出的短命进程）"
+  # 诊断：显示各日志文件最近一条 Wakeup 原文，确认日志里是否真有唤醒事件、格式是否匹配
+  for f in $LOGS; do
+    lw=$(grep -aiE 'wakeup' "$f" 2>/dev/null | tail -1)
+    if [ -n "$lw" ]; then
+      echo "  历史Wakeup样本($f): $(echo "$lw" | cut -c1-160)"
+    else
+      echo "  历史Wakeup样本($f): 无（该文件暂无 wakeup 记录）"
+    fi
+  done
 } >> "$LOG"
 
 # 基线循环：独立后台，不受唤醒处理里的 sleep 阻塞
@@ -136,7 +148,7 @@ trap cleanup EXIT INT TERM
 # 多文件 tail -n 0 -F：只抓启动后的新日志，不回放历史
 (
   tail -n 0 -F $LOGS 2>/dev/null \
-    | grep --line-buffered -E 'Wakeup' \
+    | grep --line-buffered -iE 'wakeup' \
     | grep --line-buffered -v '==>' \
     | while IFS= read -r line; do
 

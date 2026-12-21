@@ -131,7 +131,11 @@ class SSHClient:
             map_path = os.path.join(os.path.dirname(script_path), "svc_names.sh")
             if os.path.exists(map_path):
                 with open(map_path, "r", encoding="utf-8") as f:
-                    script = f.read() + "\n" + script
+                    svc = f.read()
+                # 外层脚本直接用；catch_wakeup 的 watcher 由 heredoc 生成，
+                # 靠占位符把函数写进 watcher 文件（它是独立 bash 进程，继承不到外层函数）
+                script = script.replace("__SVC_NAMES__", svc)
+                script = svc + "\n" + script
 
             if self.sudo_need_pw:
                 command = "sudo -S -p '' bash -s"
