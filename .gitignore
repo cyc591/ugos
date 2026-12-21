@@ -1,0 +1,16 @@
+# 缓存与临时文件
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+build/
+dist_temp/
+*.log
+.DS_Store
+Thumbs.db
+
+# 本地配置（含地址账号，绝不上传）
+config.json
+window.json
+
+# 注意：exe/ 目录里的成品是有意保留的，不忽略

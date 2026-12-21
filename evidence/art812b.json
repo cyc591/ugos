@@ -1,0 +1,14 @@
+{
+	"code":200,
+	"data":{
+		"aiSummary":"<p>本文档详细介绍了不同平台支持的音频格式和歌词格式，以及相关的注意事项。文档列出了PC端（Windows/macOS）和Web浏览器、移动端（iOS/Android）所支持的音频格式，并提供了推荐使用的通用格式以确保跨平台兼容性。此外，还说明了外挂歌词文件的要求及使用建议。</p>\n<ol>\n  <li><strong>适配环境</strong>：PC端（Windows/macOS）和Web浏览器支持<aac>, <mp3>, <wav>, <ogg>, <flac>, <wma>, <dff>, <dsf>, <alac>, <aiff>, <ape>, <m4a>等音频格式；移动端（iOS/Android）支持<aac>, <aif>, <aiff>, <ape>, <au>, <flac>, <mp3>, <wav>, <ra>, <dts>, <wma>, <ac3>, <amr>, <m4r>, <mka>, <alac>, <m4a>, <ogg>等音频格式。</li>\n  <li><strong>核心功能</strong>：支持标准歌词文件格式<strong>.lrc</strong>，并要求外挂歌词文件与音频文件同名且位于同一目录下，以便播放器自动识别并显示歌词。</li>\n  <li><strong>配置规则</strong>：建议优先使用<mp3>, <flac>, <m4a>等通用格式，以确保跨平台兼容性；对于需要无损音质体验的用户，推荐使用<flac>, <alac>, <ape>, <dsf>等格式。</li>\n  <li><strong>注意事项</strong>：网页端播放时推荐使用Chrome或Firefox浏览器以获取最佳兼容性；确保歌词文件编码为UTF-8，以避免显示乱码问题。</li>\n</ol>",
+		"articleInfoId":433,
+		"catalogCode":"NC4Yz1",
+		"catalogPath":"nx16iS,NC4Yz1",
+		"clientType":"COMMON",
+		"content":"<h2 style=\"\" id=\"%E6%94%AF%E6%8C%81%E7%9A%84%E9%9F%B3%E9%A2%91%E6%A0%BC%E5%BC%8F\">支持的音频格式</h2><p style=\"\">音乐支持的音频格式因使用平台不同而有所差异。</p><p style=\"\"></p><h3 style=\"\" id=\"pc-%E7%AB%AF%E5%92%8C-web-%E6%B5%8F%E8%A7%88%E5%99%A8\">PC 端和 Web 浏览器</h3><p style=\"\">适用于绿联云 PC 客户端（Windows/macOS）和 Web 浏览器端。</p><p style=\"\">支持：<code>.aac</code>、<code>.mp3</code>、<code>.wav</code>、<code>.ogg</code>、<code>.flac</code>、<code>.wma</code>、<code>.dff</code>、<code>.dsf</code>、<code>.alac</code>、<code>.aiff</code>、<code>.ape</code>、<code>.m4a</code></p><p style=\"\"></p><h3 style=\"\" id=\"%E7%A7%BB%E5%8A%A8%E7%AB%AF\">移动端</h3><p style=\"\">适用于绿联云 App（iOS / Android）。</p><p style=\"\">支持：<code>.aac</code>、<code>.aif</code>、<code>.aiff</code>、<code>.ape</code>、<code>.au</code>、<code>.flac</code>、<code>.mp3</code>、<code>.wav</code>、<code>.ra</code>、<code>.dts</code>、<code>.wma</code>、<code>.ac3</code>、<code>.amr</code>、<code>.m4r</code>、<code>.mka</code>、<code>.alac</code>、<code>.m4a</code>、<code>.ogg</code></p><p style=\"\"></p><h2 style=\"\" id=\"%E6%94%AF%E6%8C%81%E7%9A%84%E6%AD%8C%E8%AF%8D%E6%A0%BC%E5%BC%8F\">支持的歌词格式</h2><p style=\"\">音乐支持 <code>.lrc</code> 格式的外挂歌词文件，<code>.lrc</code> 文件可以通过时间轴同步显示歌词。</p><p style=\"\">如需播放器自动识别外挂歌词，请确保：</p><p style=\"\">● 歌词文件与对应音频文件名称相同。</p><p style=\"\">● 歌词文件与音频文件存放在同一目录。</p><p style=\"\">例如：</p><p style=\"\">● 歌曲名称.flac</p><p style=\"\">● 歌曲名称.lrc</p><p style=\"\"></p><h2 style=\"\" id=\"%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9\">注意事项</h2><p style=\"\">● 不同平台支持的音频格式存在差异。如需在多个终端播放同一音乐文件，请确认对应平台均支持该格式。</p><p style=\"\">● 外挂歌词文件名称或存放位置不符合要求时，可能无法被自动识别。</p><p style=\"\">● 歌词文件请使用 UTF-8 编码，避免出现歌词乱码。</p>",
+		"language":"zh-CN",
+		"title":"音乐支持的音频和歌词格式说明"
+	},
+	"msg":"SUCCESS"
+}

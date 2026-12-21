@@ -1,0 +1,12 @@
+{
+  "name": "TAPD",
+  "installedAt": 1780380770519,
+  "source": "marketplace",
+  "iconSource": "https://openplatform-cdn.codebuddy.cn/public/skills/icons/tapd-openapi.png",
+  "version": "1.0.7",
+  "skillId": "skill_2053085043504316416",
+  "description_zh": "TAPD 项目管理平台操作（需求、缺陷、任务、迭代、Wiki）",
+  "description_en": "TAPD project management (stories, bugs, tasks, iterations, wiki)",
+  "iconLocalPath": "C:\\Users\\2877\\.workbuddy\\skills\\TAPD\\_icon.png",
+  "iconDownloadedFrom": "https://openplatform-cdn.codebuddy.cn/public/skills/icons/tapd-openapi.png"
+}

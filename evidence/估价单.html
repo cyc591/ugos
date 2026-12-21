@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>估价结算单 · 可填写版</title>
+<style>
+  :root{
+    --bg:#f4f5f7; --card:#ffffff; --ink:#2b2f36; --sub:#6b7280;
+    --line:#e5e7eb; --accent:#b8860b; --accent-soft:#fbf3df;
+    --red:#dc2626; --green:#1f9d55; --blue:#2563eb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.6;padding:26px 16px}
+  .wrap{max-width:960px;margin:0 auto}
+  h1{font-size:25px;letter-spacing:1px;text-align:center;color:var(--accent)}
+  .meta{text-align:center;color:var(--sub);font-size:13px;margin:4px 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .card h2{font-size:16px;margin-bottom:12px;padding-left:10px;border-left:4px solid var(--accent);
+    display:flex;justify-content:space-between;align-items:center}
+  .card h2 .hint{font-size:12px;color:var(--sub);font-weight:400;border:0}
+  .thead{display:grid;grid-template-columns:1fr 130px 34px;gap:8px;padding:0 2px 6px;
+    font-size:12px;color:var(--sub)}
+  .thead.sp{grid-template-columns:1fr 130px 34px}
+  .row-item{display:grid;grid-template-columns:1fr 130px 34px;gap:8px;align-items:center;margin-bottom:7px}
+  .row-item input{width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:8px;
+    font-size:14px;color:var(--ink);background:#fafafa;outline:none;font-family:inherit}
+  .row-item input:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(184,134,11,.10)}
+  .row-item .pv{text-align:right;font-variant-numeric:tabular-nums}
+  .row-item .del{border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:8px;
+    height:34px;cursor:pointer;font-size:18px;line-height:1;transition:.15s}
+  .row-item .del:hover{border-color:var(--red);color:var(--red);background:#fef2f2}
+  .add-btn{border:1px dashed var(--accent);background:var(--accent-soft);color:var(--accent);
+    border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;margin-top:6px}
+  .add-btn:hover{background:#f6e7bd}
+  .batch-add{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:6px}
+  .batch-add .add-btn{margin-top:0}
+  .batch-label{font-size:12px;color:var(--sub)}
+  .mini-btn{border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:8px;
+    padding:5px 10px;font-size:12px;cursor:pointer;transition:.15s}
+  .mini-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .batch-num{width:58px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;
+    font-size:13px;text-align:center;outline:none;font-variant-numeric:tabular-nums}
+  .batch-num:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(184,134,11,.10)}
+  .spirit-item{position:relative;background:#fffdf8;border:1px solid #efe4c8;border-radius:10px;
+    padding:8px 10px 11px;margin-bottom:7px;overflow:hidden}
+  .spirit-track{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#f3ead2}
+  .spirit-bar{height:100%;background:var(--accent);opacity:.65;transition:width .2s}
+  .subtotal{display:flex;justify-content:space-between;align-items:center;margin-top:12px;
+    padding-top:11px;border-top:1px dashed var(--line);font-size:14px}
+  .subtotal b{color:var(--accent);font-size:17px;font-variant-numeric:tabular-nums}
+  .params{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .params label{display:block;font-size:12px;color:var(--sub);margin-bottom:5px}
+  .params input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+    font-size:15px;color:var(--ink);background:#fafafa;outline:none;font-variant-numeric:tabular-nums}
+  .params input:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(184,134,11,.10)}
+  .settle{display:flex;flex-direction:column;gap:8px;font-size:15px}
+  .settle .line{display:flex;justify-content:space-between;align-items:center;
+    padding:7px 0;border-bottom:1px solid var(--line)}
+  .settle .line span.k{color:var(--sub)}
+  .settle .line span.f{font-variant-numeric:tabular-nums;font-weight:600}
+  .formula{color:var(--sub);font-size:12px;font-weight:400;margin-left:6px}
+  .final{background:var(--accent-soft);border:1px solid #e8d7a8;border-radius:12px;
+    padding:16px 20px;display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+  .final .label{font-size:15px;color:#7a5e12}
+  .final .num{font-size:34px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+  .final .unit{font-size:13px;color:var(--sub);margin-left:4px}
+  .tools{display:flex;gap:10px;justify-content:center;margin:6px 0 16px}
+  .tools button{border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:8px;
+    padding:8px 16px;font-size:13px;cursor:pointer}
+  .tools button:hover{border-color:var(--accent);color:var(--accent)}
+  .tools button.primary{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .tools button.primary:hover{background:#f6e7bd}
+  .foot{text-align:center;color:var(--sub);font-size:12px;margin-top:16px}
+  @media(max-width:640px){
+    .thead,.row-item,.thead.sp{grid-template-columns:1fr 96px 32px}
+    .params{grid-template-columns:1fr}
+    .final .num{font-size:28px}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .tools,.batch-add,.add-btn,.row-item .del{display:none}
+    .card{box-shadow:none;break-inside:avoid}
+    .row-item input,.params input{border:0;background:transparent;padding:2px 0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>估价结算单</h1>
+  <div class="meta" id="meta"></div>
+
+  <div class="card">
+    <h2>装备 · 器灵 · 星印 <span class="hint">直接改名称和价格</span></h2>
+    <div class="thead"><span>名称</span><span style="text-align:right">价格</span><span></span></div>
+    <div id="equip"></div>
+    <button class="add-btn" onclick="addRow('equip')">+ 添加一项</button>
+  </div>
+
+  <div class="card">
+    <h2>召唤灵估价 <span class="hint">金色进度条按价值占比显示</span></h2>
+    <div class="thead sp"><span>名称</span><span style="text-align:right">价格</span><span></span></div>
+    <div id="spirits"></div>
+    <div class="batch-add">
+      <button class="add-btn" onclick="addRow('spirits')">+ 添加一只</button>
+      <span class="batch-label">批量添加</span>
+      <button class="mini-btn" onclick="addRows('spirits',5)">+5 只</button>
+      <button class="mini-btn" onclick="addRows('spirits',10)">+10 只</button>
+      <button class="mini-btn" onclick="addRows('spirits',20)">+20 只</button>
+      <input id="batchNum" class="batch-num" type="number" min="1" max="100" value="10" title="自定义数量">
+      <button class="mini-btn" onclick="addRows('spirits',$('batchNum').value)">添加</button>
+    </div>
+    <div class="subtotal"><span>召唤灵小计</span><b id="spiritSub"></b></div>
+  </div>
+
+  <div class="card">
+    <h2>结算参数 <span class="hint">比例改了立即重算</span></h2>
+    <div class="params">
+      <div><label>扣税比例（乘）</label><input id="pTax" type="number" step="0.01" min="0" max="1"></div>
+      <div><label>现金（加）</label><input id="pCash" type="number" step="1"></div>
+      <div><label>换算比例（除）</label><input id="pRatio" type="number" step="1" min="1"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>结算</h2>
+    <div class="settle">
+      <div class="line"><span class="k">合计（装备 + 召唤灵）</span><span class="f" id="sTotal"></span></div>
+      <div class="line"><span class="k">扣税 <span class="formula" id="fTax"></span></span><span class="f" id="sTax"></span></div>
+      <div class="line"><span class="k">现金</span><span class="f" id="sCash"></span></div>
+      <div class="line"><span class="k">税后 + 现金 <span class="formula" id="fSum"></span></span><span class="f" id="sAfter"></span></div>
+    </div>
+    <div class="final">
+      <span class="label">最终折算 <span class="formula" id="fRatio"></span></span>
+      <span><span class="num" id="sFinal"></span><span class="unit">万元</span></span>
+    </div>
+  </div>
+
+  <div class="tools">
+    <button class="primary" onclick="clearPrices()">一键清空价格</button>
+    <button onclick="window.print()">打印 / 存为 PDF</button>
+    <button onclick="resetDefault()">恢复上次数据</button>
+    <button onclick="clearAll()">清空</button>
+  </div>
+
+  <div class="foot">数据自动保存在本机浏览器 · 仅供估价参考</div>
+</div>
+
+<script>
+// 默认数据（上次那组）
+const DEFAULT={
+  equip:[['头盔',5500],['项链',6500],['武器',5000],['衣服',4500],['腰带',6500],['鞋子',12000],['器灵一套',1200],['星印',3500]],
+  spirits:[['蓝皮',2500],['僵尸',350],['兔子',750],['芙蓉',1500],['力劈',2500],['水无',700],['群法御风',850],['法防',800],['黄皮',7500],['蝴蝶',500],['嘲讽御风',600],['配速芙蓉',250],['灵符娃娃',350],['神龙',750],['评分两个',700],['灵符桃子',1400]],
+  tax:0.82, cash:200, ratio:35
+};
+const KEY='ug_estimate_v1';
+let data;
+
+function load(){
+  try{
+    const s=localStorage.getItem(KEY);
+    data=s?JSON.parse(s):JSON.parse(JSON.stringify(DEFAULT));
+  }catch(e){ data=JSON.parse(JSON.stringify(DEFAULT)); }
+  if(!data||!Array.isArray(data.equip)||!Array.isArray(data.spirits)) data=JSON.parse(JSON.stringify(DEFAULT));
+}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(data)); }catch(e){} }
+
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString('zh-CN');
+const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n;};
+
+function renderRows(type){
+  const box=$(type);
+  if(type==='spirits'){
+    box.innerHTML=data.spirits.map((r,i)=>
+      `<div class="spirit-item" data-i="${i}">
+         <div class="row-item" style="margin:0">
+           <input class="nm" value="${esc(r[0])}" placeholder="召唤灵名称">
+           <input class="pv" type="number" min="0" step="1" value="${r[1]}" placeholder="价格">
+           <button class="del" title="删除" onclick="delRow('spirits',${i})">×</button>
+         </div>
+         <div class="spirit-track"><div class="spirit-bar" data-bar="${i}"></div></div>
+       </div>`).join('');
+  }else{
+    box.innerHTML=data.equip.map((r,i)=>
+      `<div class="row-item">
+         <input class="nm" value="${esc(r[0])}" placeholder="名称">
+         <input class="pv" type="number" min="0" step="1" value="${r[1]}" placeholder="价格">
+         <button class="del" title="删除" onclick="delRow('equip',${i})">×</button>
+       </div>`).join('');
+  }
+  box.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('input',e=>{
+      const host=e.target.closest('.spirit-item')||e.target.closest('.row-item');
+      const i=+host.dataset.i;
+      const rows=type==='spirits'?data.spirits:data.equip;
+      rows[i][e.target.classList.contains('nm')?0:1]=e.target.classList.contains('nm')?e.target.value:num(e.target.value);
+      save(); recalc();
+    });
+  });
+}
+function esc(s){return String(s??'').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+
+function bindRowIndexes(){
+  $('equip').querySelectorAll('.row-item').forEach((el,i)=>el.dataset.i=i);
+  $('spirits').querySelectorAll('.spirit-item').forEach((el,i)=>el.dataset.i=i);
+}
+
+function addRows(type,n){
+  n=Math.floor(num(n)); if(!(n>=1)) n=1; if(n>100) n=100;
+  for(let i=0;i<n;i++) data[type].push(['',0]);
+  save(); renderRows(type); bindRowIndexes(); recalc();
+  const inputs=$(type).querySelectorAll('.nm');
+  if(inputs.length) inputs[inputs.length-1].focus();
+}
+function addRow(type){ addRows(type,1); }
+function delRow(type,i){ data[type].splice(i,1); save(); renderRows(type); bindRowIndexes(); recalc(); }
+
+function recalc(){
+  const eSum=data.equip.reduce((s,r)=>s+num(r[1]),0);
+  const sSum=data.spirits.reduce((s,r)=>s+num(r[1]),0);
+  const total=eSum+sSum;
+  const taxRate=num($('pTax').value), cash=num($('pCash').value), ratio=num($('pRatio').value)||1;
+  const tax=Math.round(total*taxRate), after=tax+cash, final=after/ratio;
+
+  $('spiritSub').textContent=fmt(sSum);
+  $('sTotal').textContent=fmt(total);
+  $('fTax').textContent=`(${fmt(total)} × ${taxRate})`;
+  $('sTax').textContent=fmt(tax);
+  $('sCash').textContent=fmt(cash);
+  $('fSum').textContent=`(${fmt(tax)} + ${fmt(cash)})`;
+  $('sAfter').textContent=fmt(after);
+  $('fRatio').textContent=`(${fmt(after)} ÷ ${ratio})`;
+  $('sFinal').textContent=(final/100).toFixed(3);
+
+  const vals=data.spirits.map(r=>num(r[1]));
+  const max=Math.max(...vals,0);
+  $('spirits').querySelectorAll('[data-bar]').forEach(b=>{
+    const v=vals[+b.dataset.bar]||0;
+    b.style.width=(max>0?v/max*100:0).toFixed(1)+'%';
+  });
+  $('meta').textContent='估价日期 '+new Date().toLocaleDateString('zh-CN')+' · 共 '+(data.equip.length+data.spirits.length)+' 项';
+}
+
+function clearPrices(){
+  if(!confirm('一键清空价格？\n· 装备名称保留，价格清空\n· 召唤灵整行清空（名称+价格，方便换一批）\n· 扣税比例、现金、换算比例保持不变')) return;
+  data.equip=data.equip.map(r=>[r[0],'']);
+  data.spirits=[];
+  save(); init();
+}
+function resetDefault(){ if(confirm('恢复上次保存的数据？当前修改会丢失。')){data=JSON.parse(JSON.stringify(DEFAULT));save();init();} }
+function clearAll(){ if(confirm('清空所有条目？')){data={equip:[],spirits:[],tax:0.82,cash:0,ratio:35};save();init();} }
+
+function init(){
+  $('pTax').value=data.tax; $('pCash').value=data.cash; $('pRatio').value=data.ratio;
+  renderRows('equip'); renderRows('spirits'); bindRowIndexes(); recalc();
+}
+function bindParams(){
+  ['pTax','pCash','pRatio'].forEach(id=>$(id).addEventListener('input',e=>{
+    data[id==='pTax'?'tax':id==='pCash'?'cash':'ratio']=num(e.target.value); save(); recalc();
+  }));
+}
+load(); bindParams(); init();
+</script>
+</body>
+</html>

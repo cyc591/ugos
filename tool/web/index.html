@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UGREEN NAS 硬盘休眠排查工具</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">U</div>
+    <div class="brand-text">
+      <h1>硬盘休眠排查工具</h1>
+      <p>UGREEN NAS · 休眠状态 / 唤醒溯源 / 元凶定位</p>
+    </div>
+  </div>
+  <div class="conn-badge" id="connBadge">
+    <span class="dot"></span><span class="conn-label" id="connLabel">未连接</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 连接区 -->
+  <section class="card conn-card">
+    <div class="card-head">
+      <h2>连接 NAS</h2>
+      <span class="hint">通过 SSH 连接，只读诊断，不改动系统　·　用 NAS 管理员账号，工具自动 sudo 提权</span>
+    </div>
+    <div class="conn-grid">
+      <label class="field">
+        <span>设备备注</span>
+        <input id="fName" type="text" placeholder="选填，如：客户测试机">
+      </label>
+      <label class="field">
+        <span>IP 地址 <b class="req">*</b></span>
+        <input id="fHost" type="text" placeholder="192.168.1.100">
+      </label>
+      <label class="field field-sm">
+        <span>端口</span>
+        <input id="fPort" type="text" value="22" placeholder="22">
+      </label>
+      <label class="field">
+        <span>管理员账号 <b class="req">*</b></span>
+        <input id="fUser" type="text" placeholder="NAS 管理员账号">
+      </label>
+      <label class="field">
+        <span>密码 <b class="req">*</b></span>
+        <input id="fPass" type="password" placeholder="SSH 密码">
+      </label>
+    </div>
+    <!-- 快速粘贴 -->
+    <div class="quick-paste">
+      <div class="qp-head">
+        <span>快速粘贴（外网映射 / 端口转发时直接整行复制）</span>
+      </div>
+      <div class="qp-row">
+        <input id="qpInput" type="text" placeholder="ssh can@43.248.128.12 -p 36093　或　{&quot;ip&quot;:&quot;43.248.128.12&quot;,&quot;port&quot;:36093}　或　can@43.248.128.12:36093">
+        <button class="btn btn-primary" id="btnParse">识别</button>
+      </div>
+      <div class="qp-tip" id="qpTip">支持三种格式，自动填入上面的 IP / 端口 / 账号</div>
+    </div>
+    <div class="conn-actions">
+      <label class="check"><input id="fRemember" type="checkbox"> 记住地址与账号（不保存密码）</label>
+      <div class="spacer"></div>
+      <button class="btn btn-ghost" id="btnClear">清除记录</button>
+      <button class="btn btn-ghost" id="btnDisconnect">断开</button>
+      <button class="btn btn-primary" id="btnConnect">连接</button>
+    </div>
+    <div class="sysinfo" id="sysinfo" hidden></div>
+  </section>
+
+  <!-- 功能标签页 -->
+  <section class="tabs">
+    <div class="tab-bar" role="tablist">
+      <button class="tab active" data-tab="t1" role="tab">① 休眠状态一览</button>
+      <button class="tab" data-tab="t2" role="tab">② 找不休眠元凶</button>
+      <button class="tab" data-tab="t3" role="tab">③ 抓唤醒现场</button>
+    </div>
+
+    <!-- Tab 1 -->
+    <div class="tab-page active" id="t1">
+      <div class="page-head">
+        <div>
+          <h3>哪些盘睡了，哪些没睡</h3>
+          <p>用 <code>hdparm -C</code> 判断真实状态（不用 device/state，部分机型不准），并列出最近休眠/唤醒时间与唤醒次数。</p>
+        </div>
+        <button class="btn btn-primary" data-run="run_sleep_status">开始检测</button>
+      </div>
+      <div class="term-wrap">
+        <div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span id="t1status">等待检测</span><button class="copy-btn" data-copy="out1">复制结果</button></div>
+        <pre class="term" id="out1">连接 NAS 后点「开始检测」。</pre>
+      </div>
+    </div>
+
+    <!-- Tab 2 -->
+    <div class="tab-page" id="t2">
+      <div class="page-head">
+        <div>
+          <h3>找出不让盘休眠的进程</h3>
+          <p>先定位没休眠的盘与挂载点，再做 <b>10 秒进程 IO 采样</b>，用 lsof 关联到具体文件。检测约需 10 秒。</p>
+        </div>
+        <button class="btn btn-primary" data-run="run_find_hog">开始检测（约10秒）</button>
+      </div>
+      <div class="term-wrap">
+        <div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span id="t2status">等待检测</span><button class="copy-btn" data-copy="out2">复制结果</button></div>
+        <pre class="term" id="out2">连接 NAS 后点「开始检测」。</pre>
+      </div>
+    </div>
+
+    <!-- Tab 3 -->
+    <div class="tab-page" id="t3">
+      <div class="page-head">
+        <div>
+          <h3>休眠后被频繁唤醒？抓现场</h3>
+          <p>日志只记「盘被唤醒」不记「谁唤醒」。可先强制盘休眠，再启动驻留监听，每次唤醒瞬间抓当时 IO 最高的进程；等客户复现后再读结果。</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-warn" data-run="run_force_sleep" title="用 hdparm -y 让机械盘立即休眠，不改永久配置，有 IO 会自动唤醒">强制休眠</button>
+          <button class="btn btn-success" id="btnStart" data-run="start_catch_wakeup">启动监听</button>
+          <button class="btn btn-primary" data-run="read_catch_wakeup">读取结果</button>
+          <button class="btn btn-ghost" id="btnStop" data-run="stop_catch_wakeup">停止监听</button>
+        </div>
+      </div>
+      <div class="tip">流程：① 强制休眠（让盘先睡下去）→ ② 启动监听 → ③ 让客户复现一次唤醒 → ④ 读取结果 → ⑤ 停止监听。强制休眠只是临时指令，盘上有读写会自动唤醒，不会丢数据。</div>
+      <div class="term-wrap">
+        <div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span id="t3status">等待操作</span><button class="copy-btn" data-copy="out3">复制结果</button></div>
+        <pre class="term" id="out3">连接 NAS 后点「启动监听」。</pre>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span id="cfgPath">配置存放位置：—</span>
+    <span>诊断脚本位于 scripts/ 目录，改完即时生效</span>
+  </footer>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
