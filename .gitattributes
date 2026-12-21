@@ -1,0 +1,18 @@
+# 下发到 NAS 的 shell 脚本必须保持 LF，否则 bash -s 执行会因 \r 报错
+*.sh text eol=lf
+*.py text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.json text eol=lf
+*.bat text eol=crlf
+
+# 二进制文件不做任何换行转换
+*.exe binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.zip binary
+*.tgz binary
